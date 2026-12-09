@@ -1,0 +1,66 @@
+MODEL AGENCY MANAGER - CARA UPLOAD KE SHARED HOSTING (cPanel)
+=============================================================
+
+Isi zip:
+  public_html/   -> file aplikasi (frontend + API PHP + portofolio publik)
+  database/      -> schema.sql, demo-data.sql (opsional), migrations/
+
+Kebutuhan hosting: PHP 8.1+ (disarankan 8.2) dengan ekstensi pdo_mysql, fileinfo, mbstring, dan iconv
+(biasanya sudah aktif),
+serta MySQL 5.7+ / MariaDB 10.3+.
+
+
+1. BUAT DATABASE
+   - cPanel -> MySQL Databases: buat database dan user baru, lalu tambahkan user itu
+     ke database dengan ALL PRIVILEGES. Catat nama database, user, dan password-nya.
+   - cPanel -> phpMyAdmin: pilih database tadi -> tab Import -> pilih database/schema.sql -> Go.
+   - (Opsional) Import juga database/demo-data.sql kalau mau data contoh.
+
+   Sudah pernah install versi lama? Jangan import schema.sql lagi. Jalankan saja file
+   di database/migrations/ yang belum pernah dijalankan, berurutan (001, 002, 003),
+   masing-masing sekali, lewat phpMyAdmin -> tab SQL atau Import.
+
+
+2. UPLOAD FILE
+   - cPanel -> File Manager -> buka folder public_html.
+   - Upload SEMUA ISI folder public_html/ dari zip ini ke sana (bukan foldernya).
+     Cara cepat: upload zip ini ke folder home (satu tingkat di atas public_html),
+     klik Extract. Isi public_html/ otomatis masuk ke public_html hosting.
+     Setelah itu, folder database/ dan CARA-UPLOAD.txt boleh dihapus dari hosting.
+   - Mau dipasang di subfolder (misalnya domainmu.com/agency)? Upload isinya ke
+     public_html/agency.
+   - Pastikan file tersembunyi .htaccess ikut ter-upload
+     (File Manager -> Settings -> centang "Show Hidden Files").
+
+
+3. KONFIGURASI
+   - Di File Manager, buka public_html/api/, salin config.sample.php menjadi config.php.
+   - Edit config.php:
+       'db_name' => nama database dari langkah 1
+       'db_user' => user database
+       'db_pass' => password database
+       'agency_name', 'agency_email', 'agency_whatsapp' => kontak agensi untuk portofolio publik
+     Biarkan 'debug' => false.
+
+
+4. PERMISSION
+   - Pastikan folder public_html/api/storage/uploads/ ada dan permission-nya 755.
+
+
+5. SELESAI
+   - Buka domainmu.com/app/. Halaman pertama meminta kamu membuat akun admin.
+     (domainmu.com sendiri menampilkan landing page.)
+   - Sudah pakai SSL? Buka public_html/.htaccess dan aktifkan (hapus tanda #)
+     aturan redirect ke https.
+
+
+CATATAN
+   - Foto maksimal 8 MB per file. Kalau upload gagal, di cPanel -> Select PHP Version
+     -> Options (atau MultiPHP INI Editor), set upload_max_filesize = 8M dan
+     post_max_size = 40M.
+   - Hosting pakai Nginx (bukan Apache/LiteSpeed)? .htaccess tidak terbaca. Minta admin
+     hosting memblokir akses ke /api/lib/, /api/storage/, dan /api/config.php.
+   - Landing page:  domainmu.com/
+     Aplikasi staf: domainmu.com/app/
+     Portal model:  domainmu.com/app/#/portal/login
+     Portofolio publik: domainmu.com/portfolio/

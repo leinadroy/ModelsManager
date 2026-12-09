@@ -1,0 +1,22 @@
+# Only index.php is reachable from the web. lib/, storage/ and config files are not.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "^(?!index\.php$).*">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+    <Files "index.php">
+        Allow from all
+    </Files>
+</IfModule>
+
+# Allow photo uploads up to 8 MB each (some hosts ignore this; set it in cPanel → PHP options instead).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 8M
+    php_value post_max_size 40M
+</IfModule>
